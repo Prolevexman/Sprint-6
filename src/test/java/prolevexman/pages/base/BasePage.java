@@ -27,6 +27,10 @@ public abstract class BasePage {
         return wait;
     }
 
+    protected void openPage(String url) {
+        driver.get(url);
+    }
+
     protected void clickButtonWithCheck(By locator) {
         try {
             WebElement button = getWait().until(ExpectedConditions.elementToBeClickable(locator));
@@ -74,24 +78,48 @@ public abstract class BasePage {
         }
     }
 
+    protected void  scrollTo(By locator) {
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'start'});", element
+        );
+    }
+
+    protected WebElement getListItem (By locator, int index) {
+        List<WebElement> elements = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+        if (index >= 0 && index < elements.size()) {
+            return elements.get(index);
+        }
+        throw new IllegalArgumentException(String.format("Элемента с индексом %d нет. Всего элементов: %d", index, elements.size()));
+    }
+
     protected void scrollToListItem(By locator, int index) {
         List<WebElement> elements = driver.findElements(locator);
         if (index >= 0 && index < elements.size()) {
             WebElement element = elements.get(index);
-            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", element);
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block: 'start'});", element
+            );
         } else {
             throw new IllegalArgumentException(String.format("Элемента с индексом %d нет. Всего элементов: %d", index, elements.size()));
         }
     }
 
     protected void clickListItem(By locator, int index) {
-        List<WebElement> elements = driver.findElements(locator);
-        if (index >= 0 && index < elements.size()) {
-            WebElement element = elements.get(index);
-            wait.until(ExpectedConditions.elementToBeClickable(element));
-            element.click();
-        } else {
-            throw new IllegalArgumentException(String.format("Элемента с индексом %d нет. Всего элементов: %d", index, elements.size()));
+        WebElement element = getListItem(locator, index);
+        wait.until(ExpectedConditions.elementToBeClickable(element));
+        element.click();
+    }
+
+    protected String getNonEmptyListItemText(By locator, int index) {
+        WebElement element = getListItem(locator, index);
+        try {
+            return wait.until(driver -> {
+                String text = element.getText();
+                return (text != null && !text.trim().isEmpty()) ? text : null;
+            });
+        } catch (TimeoutException e) {
+            throw new NoSuchElementException("Элемент не содержит текст, либо он не пустой: " + locator);
         }
     }
 }
