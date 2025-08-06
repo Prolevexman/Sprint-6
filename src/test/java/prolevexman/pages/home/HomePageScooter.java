@@ -7,18 +7,30 @@ import static prolevexman.locators.Locators.HomePage.*;
 
 public class HomePageScooter extends BasePage {
 
+    private static final String URL = "https://qa-scooter.praktikum-services.ru/";
+
     public HomePageScooter(WebDriver driver) {
         super(driver);
     }
 
-    public void clickOrderButtonMiddle() {
+    public HomePageScooter openHomePage() {
+        openPage(URL);
+        return this;
+    }
+
+    public HomePageScooter clickOrderButtonMiddle() {
         clickButtonWithCheck(ORDER_BUTTON_MIDDLE);
+        return this;
     }
 
-    public void openFaqElement(int index) {
-        scrollToListItem(FAQ_ITEMS, index);
+    public HomePageScooter openFaqElement(int index) {
+        scrollTo(FAQ_BLOCK);
         clickListItem(FAQ_ITEMS, index);
+        return this;
     }
 
+    public String getFaqAnswerText(int index) {
+        return getNonEmptyListItemText(FAQ_ANSWERS, index);
+    }
 
 }
