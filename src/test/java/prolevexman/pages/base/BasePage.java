@@ -31,11 +31,11 @@ public abstract class BasePage {
         driver.get(url);
     }
 
-    protected void clickButtonWithCheck(By locator) {
+    protected void clickElementWithCheck(By locator) {
         try {
-            WebElement button = getWait().until(ExpectedConditions.elementToBeClickable(locator));
-            assertTrue(button.isEnabled(), () -> "Кнопка должна быть активной: " + locator);
-            button.click();
+            WebElement element = getWait().until(ExpectedConditions.elementToBeClickable(locator));
+            assertTrue(element.isEnabled(), () -> "Кнопка должна быть активной: " + locator);
+            element.click();
         } catch (TimeoutException e) {
             throw new NoSuchElementException("Кнопка не доступна или не найдена: " + locator, e);
         }
@@ -56,6 +56,15 @@ public abstract class BasePage {
             wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
         } catch (TimeoutException e) {
             throw new NoSuchElementException("Элемент не стал видимым: " + locator);
+        }
+    }
+
+    protected boolean isVisible(By locator) {
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
         }
     }
 
@@ -94,15 +103,10 @@ public abstract class BasePage {
     }
 
     protected void scrollToListItem(By locator, int index) {
-        List<WebElement> elements = driver.findElements(locator);
-        if (index >= 0 && index < elements.size()) {
-            WebElement element = elements.get(index);
-            ((JavascriptExecutor) driver).executeScript(
-                    "arguments[0].scrollIntoView({block: 'start'});", element
+        WebElement element = getListItem(locator, index);
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block: 'start'});", element
             );
-        } else {
-            throw new IllegalArgumentException(String.format("Элемента с индексом %d нет. Всего элементов: %d", index, elements.size()));
-        }
     }
 
     protected void clickListItem(By locator, int index) {
@@ -122,4 +126,10 @@ public abstract class BasePage {
             throw new NoSuchElementException("Элемент не содержит текст, либо он не пустой: " + locator);
         }
     }
+
+    protected void pressEnter(By locator) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        driver.findElement(locator).sendKeys(Keys.ENTER);
+    }
+
 }

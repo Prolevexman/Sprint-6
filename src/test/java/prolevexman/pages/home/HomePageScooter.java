@@ -19,7 +19,7 @@ public class HomePageScooter extends BasePage {
     }
 
     public HomePageScooter clickOrderButtonMiddle() {
-        clickButtonWithCheck(ORDER_BUTTON_MIDDLE);
+        clickElementWithCheck(ORDER_BUTTON_MIDDLE);
         return this;
     }
 
