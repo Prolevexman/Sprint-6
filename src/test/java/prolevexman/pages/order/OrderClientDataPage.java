@@ -31,7 +31,7 @@ public class OrderClientDataPage extends BasePage {
         return this;
     }
 
-    public OrderClientDataPage ChooseMetro(int index) {
+    public OrderClientDataPage chooseMetro(int index) {
         clickElementWithCheck(ORDER_CLIENT_METRO);
         scrollToListItem(ORDER_CLIENT_METRO_LIST, index);
         clickListItem(ORDER_CLIENT_METRO_LIST, index);
@@ -49,14 +49,5 @@ public class OrderClientDataPage extends BasePage {
         clickElementWithCheck(PROCEED_BUTTON);
         return this;
     }
-
-    public boolean isOrderFormVisible() {
-        return isVisible(ORDER_FORM);
-    }
-
-
-
-
-
 
 }
