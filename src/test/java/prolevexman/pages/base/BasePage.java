@@ -99,7 +99,7 @@ public abstract class BasePage {
         if (index >= 0 && index < elements.size()) {
             return elements.get(index);
         }
-        throw new IllegalArgumentException(String.format("Элемента с индексом %d нет. Всего элементов: %d", index, elements.size()));
+        throw new IllegalArgumentException(String.format("Элемента с индексом %d нет или он вне диапазона. Всего элементов: %d", index, elements.size()));
     }
 
     protected void scrollToListItem(By locator, int index) {
